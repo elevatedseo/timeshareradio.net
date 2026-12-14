@@ -3,25 +3,20 @@ import ElevatedSecurityBadge from '../components/ElevatedSecurityBadge.astro';
 import Analytics from '../components/Analytics.astro';
 
 import '../styles/global.css';
+const canonical = new URL(Astro.url.pathname, Astro.site!);
 const { title = 'Time Share Radio', description = 'A new stage for independent artists.' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GBSFKT12E0"></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-GBSFKT12E0');
-  </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f24822" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:url" content={canonical.href} />
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Time Share Radio" />
