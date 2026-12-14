@@ -38,10 +38,11 @@ import Layout from '../layouts/Layout.astro';
   .bio-form label{display:flex;flex-direction:column;gap:10px;text-transform:uppercase;font:600 10px DM Mono;letter-spacing:.08em;margin-bottom:24px}
 </style>
 <script>
-  const form = document.getElementById('contact-form');
+  const form = document.querySelector<HTMLFormElement>('form#contact-form');
   const status = document.getElementById('form-status');
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!status) return;
     status.textContent = 'Sending...';
     const data = new FormData(form);
     try {

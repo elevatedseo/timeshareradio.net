@@ -15,7 +15,8 @@ const STREAM_URL = 'https://stream.zeno.fm/caw4422p64zuv';
     const btn = player.querySelector('.play');
     const audio = player.querySelector('audio');
     const icon = btn?.querySelector('span');
-    btn?.addEventListener('click', () => {
+    if (!btn || !audio) return;
+    btn.addEventListener('click', () => {
       if (audio.paused) {
         audio.play();
         if (icon) icon.textContent = '⏸';
