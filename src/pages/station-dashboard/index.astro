@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { pilot } from '../../config/stations';
+---
+<Layout title="Station Dashboard Demo | Time Share Radio" description="Review music submissions, accept, decline, shortlist, and update artists automatically.">
+<section class="head"><span class="kicker">{pilot.name} · {pilot.callSign} {pilot.frequency}</span>
+<h1>Station dashboard</h1><p>Demo data clearly labeled. Your real submissions from the Boss FM page appear here too. Decisions save in this browser. Backend auth, email, and downloads are next phase.</p>
+<div class="stats" id="stats"></div></section>
+<section class="wrap"><div id="list"></div>
+<aside><h2>Artist update preview</h2><div id="update-preview">Choose a decision. Artist email preview appears here.</div>
+<h2>Money</h2><p>Free door. Priority ${pilot.pricing.priorityReview}, Interview ${pilot.pricing.interview}, Featured ${pilot.pricing.featured}, Campaign from ${pilot.pricing.airplayCampaign}. Split {pilot.split.station}/{pilot.split.platform}. Pro white label ${pilot.pricing.proMonthly}/month.</p>
+<a href="/submit/boss-fm/">Open submission page</a></aside></section>
+<script>
+const seed=[
+{id:'DEMO-001',artist:'Demo Artist One',song:'Omaha Nights',genre:'Hip-Hop',email:'demo@example.com',audio:'https://example.com/song',priority:true,status:'Received',demo:true},
+{id:'DEMO-002',artist:'Demo Singer Two',song:'River City Love',genre:'R&B',email:'demo2@example.com',audio:'https://example.com/song2',priority:false,status:'Shortlisted',demo:true},
+{id:'DEMO-003',artist:'Demo Group Three',song:'Sunday Morning',genre:'Gospel',email:'demo3@example.com',audio:'https://example.com/song3',priority:false,status:'Received',demo:true}];
+let saved=JSON.parse(localStorage.getItem('tsr-submissions')||'[]');
+let all=[...saved,...seed.filter(s=>!saved.find(x=>x.id===s.id))];
+const list=document.querySelector('#list'),stats=document.querySelector('#stats'),preview=document.querySelector('#update-preview');
+function render(){
+ const counts={};all.forEach(s=>counts[s.status]=(counts[s.status]||0)+1);
+ stats.innerHTML=`<span>${all.length} submissions</span><span>${counts.Accepted||0} accepted</span><span>${counts.Shortlisted||0} shortlisted</span><span>${all.filter(s=>s.priority).length} priority paid</span>`;
+ list.innerHTML=all.map((s,i)=>`<article class="card"><div><small>${s.id}${s.demo?' · DEMO DATA':''}${s.priority?' · PRIORITY':''}</small>
+ <h2>${s.song}</h2><p>${s.artist} · ${s.genre} · <b>${s.status}</b></p>
+ <a href="${s.audio}" target="_blank" rel="noopener">Listen / audio link</a>
+ ${s.status==='Accepted'?'<button data-act="download" data-i="'+i+'">Download accepted (placeholder)</button>':''}</div>
+ <div class="actions">${['Accepted','Declined','Shortlisted','Saved'].map(a=>`<button data-act="${a}" data-i="${i}">${a.replace('Accepted','Accept').replace('Declined','Decline').replace('Shortlisted','Shortlist').replace('Saved','Save')}</button>`).join('')}</div></article>`).join('');
+ list.querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=all[+b.dataset.i];
+  if(b.dataset.act==='download'){preview.textContent='Backend phase: secure R2 download link for accepted song, staff only.';return;}
+  s.status=b.dataset.act;localStorage.setItem('tsr-submissions',JSON.stringify(all.filter(x=>!x.demo)));
+  preview.innerHTML=`<b>To:</b> ${s.email}<br/><b>Subject:</b> 95.7 The Boss update on ${s.song}<br/><br/>Hi ${s.artist}, your song is now <b>${s.status}</b> at 95.7 The Boss. No guaranteed airplay. Paid promotion, if purchased, is disclosed.`;
+  render();});
+}
+render();
+</script>
+<style>
+.head{padding:70px 6vw 30px;background:#120806;color:#fff}.kicker{color:#ffb199;font:600 11px monospace;letter-spacing:.18em}
+.head h1{font-size:clamp(40px,7vw,76px);margin:12px 0}.head p{color:#f3d9d0;max-width:760px;line-height:1.6}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stats span{border:1px solid #f24822;padding:10px 14px;border-radius:999px}
+.wrap{display:grid;grid-template-columns:1.7fr 1fr;gap:26px;padding:36px 6vw;background:#fff7f2}
+.card{display:flex;justify-content:space-between;gap:20px;background:#fff;border:1px solid #eccfc2;border-radius:16px;padding:22px;margin-bottom:16px;flex-wrap:wrap}
+.card h2{margin:6px 0}.card small{color:#f24822;font-weight:800}.actions{display:flex;gap:8px;flex-wrap:wrap;align-content:start}
+button{border:1px solid #f24822;background:#fff;color:#160a06;padding:10px 13px;border-radius:999px;cursor:pointer;font-weight:700}button:hover{background:#f24822;color:#fff}
+aside{background:#160a06;color:#fff;border-radius:16px;padding:24px;height:fit-content;line-height:1.6}aside a{color:#ffb199}
+#update-preview{border:1px solid #4a2418;border-radius:12px;padding:16px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+</Layout>

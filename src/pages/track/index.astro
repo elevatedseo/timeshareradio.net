@@ -1,0 +1,22 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Track Your Submission | Time Share Radio" description="Check your music submission status.">
+<section class="wrap"><span class="kicker">ARTIST STATUS</span><h1>Track your song</h1>
+<form id="track-form"><label>Tracking ID<input id="tid" placeholder="TSR-XXXXXX"/></label><button>Check status</button></form>
+<div id="result">Submit on the Boss FM page, then track here. Demo submissions save in this browser.</div>
+<p><a href="/submit/boss-fm/">Submit to 95.7 The Boss</a></p></section>
+<script>
+const input=document.querySelector('#tid');input.value=localStorage.getItem('tsr-last-id')||'';
+function check(){const id=input.value.trim().toUpperCase();const all=JSON.parse(localStorage.getItem('tsr-submissions')||'[]');
+const s=all.find(x=>x.id===id);const r=document.querySelector('#result');
+r.innerHTML=s?`<h2>${s.song} by ${s.artist}</h2><p>Status: <b>${s.status}</b> at 95.7 The Boss.</p><p>Updates go to ${s.email}. No guaranteed airplay. Paid promotion is disclosed.</p>`
+:'No submission found in this browser for that ID. Try DEMO flow: submit first, then track.';}
+document.querySelector('#track-form').addEventListener('submit',e=>{e.preventDefault();check();});
+if(input.value)check();
+</script>
+<style>.wrap{padding:80px 6vw;background:#120806;color:#fff;min-height:60vh}.kicker{color:#ffb199;font:600 11px monospace;letter-spacing:.18em}
+h1{font-size:clamp(42px,7vw,76px)}form{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}label{display:grid;gap:7px;font-weight:700}
+input{padding:14px;border-radius:10px;border:1px solid #f24822;min-width:260px}button{background:#f24822;color:#fff;border:0;padding:14px 20px;text-transform:uppercase;font-weight:800;cursor:pointer}
+#result{border:1px solid #4a2418;border-radius:16px;padding:24px;max-width:720px;line-height:1.6}a{color:#ffb199}</style>
+</Layout>
