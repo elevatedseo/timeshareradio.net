@@ -1,0 +1,64 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { pilot } from '../../config/stations';
+---
+<Layout title={`Submit Music to ${pilot.name} | Time Share Radio`} description={`Submit your song to ${pilot.name} ${pilot.frequency} in ${pilot.city}.`}>
+<section class="station-head">
+  <div class="logo">{pilot.logoText}</div>
+  <div><span class="kicker">{pilot.callSign} · {pilot.frequency} · {pilot.city}, {pilot.state}</span>
+  <h1>Submit your music</h1><p>{pilot.genres.join(' · ')}</p>
+  <audio controls preload="none" src={pilot.streamUrl}></audio></div>
+</section>
+<section class="wrap">
+  <form id="submit-form" novalidate>
+    <label>Artist name *<input name="artist" required placeholder="Your artist name"/></label>
+    <label>Song title *<input name="song" required placeholder="Song title"/></label>
+    <label>Genre *<select name="genre" required><option value="">Choose genre</option>{pilot.genres.map(g=><option>{g}</option>)}</select></label>
+    <label>Email for status updates *<input name="email" type="email" required placeholder="you@email.com"/></label>
+    <label>Audio link *<input name="audio" type="url" required placeholder="SoundCloud, Drive, or direct MP3 link"/></label>
+    <label>Artwork / photo link<input name="artwork" type="url" placeholder="Image link"/></label>
+    <label>Socials<input name="socials" placeholder="Instagram, TikTok, Spotify"/></label>
+    <label class="full">Bio<textarea name="bio" rows="4" placeholder="Short artist bio. City, story, sound."></textarea></label>
+    <label class="full check"><input type="checkbox" name="rights" required/> I own or control the rights to this song and confirm it is a clean radio edit. *</label>
+    <label class="full check"><input type="checkbox" name="promo"/> Add Priority Review ${pilot.pricing.priorityReview} (paid promotion, disclosed, no guaranteed airplay)</label>
+    <p id="form-error" role="alert"></p>
+    <button class="btn" type="submit">Submit to {pilot.name}</button>
+    <p class="note">Demo pilot: submission saves in this browser and appears in the station dashboard. Backend upload and email are next phase.</p>
+  </form>
+  <aside>
+    <h2>Station rules</h2><ul>{pilot.rules.map(r=><li>{r}</li>)}</ul>
+    <h2>Get heard faster</h2>
+    <p>Priority Review ${pilot.pricing.priorityReview} · Interview ${pilot.pricing.interview} · Featured ${pilot.pricing.featured} · Airplay campaign from ${pilot.pricing.airplayCampaign}</p>
+    <p>Split {pilot.split.station}% station / {pilot.split.platform}% platform. Paid promotion is disclosed. No guaranteed airplay.</p>
+    <a href="/track/">Track a submission</a>
+  </aside>
+  <div id="success" hidden><h2>Submitted. You are in the queue.</h2><p id="success-text"></p><a class="btn" href="/track/">Track status</a> <a class="btn ghost" href="/station-dashboard/">View station dashboard demo</a></div>
+</section>
+<script>
+const form=document.querySelector('#submit-form');
+form?.addEventListener('submit',(e)=>{e.preventDefault();const fd=new FormData(form);const err=document.querySelector('#form-error');
+const req=['artist','song','genre','email','audio'];const missing=req.filter(k=>!String(fd.get(k)||'').trim());
+if(missing.length||!fd.get('rights')){err.textContent='Fill required fields and confirm rights.';return;}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(fd.get('email')))){err.textContent='Enter a valid email.';return;}
+const id='TSR-'+Math.random().toString(36).slice(2,8).toUpperCase();
+const sub={id,station:'boss-fm',artist:fd.get('artist'),song:fd.get('song'),genre:fd.get('genre'),email:fd.get('email'),audio:fd.get('audio'),artwork:fd.get('artwork'),socials:fd.get('socials'),bio:fd.get('bio'),priority:!!fd.get('promo'),status:'Received',created:new Date().toISOString()};
+const all=JSON.parse(localStorage.getItem('tsr-submissions')||'[]');all.unshift(sub);localStorage.setItem('tsr-submissions',JSON.stringify(all));
+localStorage.setItem('tsr-last-id',id);
+form.hidden=true;document.querySelector('aside').hidden=true;const s=document.querySelector('#success');s.hidden=false;
+document.querySelector('#success-text').textContent=`${sub.song} by ${sub.artist} received by 95.7 The Boss. Tracking ID ${id}. Status updates go to ${sub.email}.`;});
+</script>
+<style>
+.station-head{display:flex;gap:28px;align-items:center;padding:70px 6vw 36px;background:#120806;color:#fff;flex-wrap:wrap}
+.logo{background:#f24822;color:#fff;font-weight:900;font-size:34px;padding:34px 22px;border-radius:16px;max-width:260px;line-height:1}
+.kicker{color:#ffb199;font:600 11px monospace;letter-spacing:.18em}.station-head h1{font-size:clamp(38px,6vw,68px);margin:10px 0}
+.wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;padding:40px 6vw;background:#fff7f2}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:grid;gap:7px;font-weight:700;font-size:14px}
+input,select,textarea{padding:13px;border:1px solid #d8b7aa;border-radius:10px;font:inherit;background:#fff}
+.full{grid-column:1/-1}.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.btn{background:#f24822;color:#fff;border:0;padding:15px 22px;text-transform:uppercase;font:700 12px monospace;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:#160a06}#form-error{color:#b00020;grid-column:1/-1}.note{grid-column:1/-1;color:#7a5a4f;font-size:13px}
+aside{border:1px solid #eccfc2;border-radius:16px;padding:24px;height:fit-content;background:#fff}aside li{line-height:1.6}
+#success{grid-column:1/-1;border:2px solid #f24822;border-radius:16px;padding:30px;background:#fff}
+@media(max-width:800px){.wrap,form{grid-template-columns:1fr}}
+</style>
+</Layout>
