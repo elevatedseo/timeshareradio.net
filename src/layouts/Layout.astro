@@ -3,6 +3,7 @@ import ElevatedSecurityBadge from '../components/ElevatedSecurityBadge.astro';
 import Analytics from '../components/Analytics.astro';
 
 import '../styles/global.css';
+import '../styles/yapit-theme.css';
 const canonical = new URL(Astro.url.pathname, Astro.site!);
 const { title = 'Time Share Radio', description = 'A new stage for independent artists.' } = Astro.props;
 ---
@@ -37,6 +38,17 @@ const { title = 'Time Share Radio', description = 'A new stage for independent a
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span>TIME SHARE<small>RADIO</small></span>
       </a>
+      <div class="global-search">
+        <button class="search-toggle" type="button" aria-expanded="false" aria-controls="global-search-panel" aria-label="Search Time Share Radio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+          <span>Search</span>
+        </button>
+        <form class="search-panel" id="global-search-panel" role="search" hidden>
+          <label class="sr-only" for="global-search-input">Search artists, stations, and pages</label>
+          <input id="global-search-input" type="search" placeholder="Search artists, stations, pages" autocomplete="off" />
+          <div class="search-results" id="global-search-results"></div>
+        </form>
+      </div>
       <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav id="nav" aria-label="Main navigation">
         <a href="/">Home</a><a href="/artist/">Artists</a><a href="/promote/">Promote</a><a href="/shop/">Shop</a><a href="/stations/">Stations</a><a href="/about/">About</a><a href="/contact/">Contact</a>
@@ -66,6 +78,41 @@ const { title = 'Time Share Radio', description = 'A new stage for independent a
 <ElevatedSecurityBadge />
 </footer>
     <script>
+      const searchToggle = document.querySelector('.search-toggle');
+      const searchPanel = document.querySelector('#global-search-panel');
+      const searchInput = document.querySelector('#global-search-input');
+      const searchResults = document.querySelector('#global-search-results');
+      const searchPages = [
+        ['Home', '/', 'music moment player'],
+        ['Artists', '/artist/', 'artist bios directory hip hop'],
+        ['Busta Rhymes', '/artist/busta-rhymes/', 'hip hop rap featured track'],
+        ['Promote', '/promote/', 'airplay promotion get heard get paid'],
+        ['Shop', '/shop/', 'music store releases purchase'],
+        ['Stations', '/stations/', 'radio stations frequency streams'],
+        ['Artist Portal', '/portal/', 'upload profile release station'],
+        ['About', '/about/', 'story presentation'],
+        ['Contact', '/contact/', 'talk message']
+      ];
+      function renderSearch(query = '') {
+        const q = query.trim().toLowerCase();
+        const matches = searchPages.filter(([name, , terms]) => !q || `${name} ${terms}`.toLowerCase().includes(q));
+        searchResults.innerHTML = matches.length
+          ? matches.map(([name, href]) => `<a href="${href}">${name}<span>Open</span></a>`).join('')
+          : '<p>No matches. Try artists, stations, or promote.</p>';
+      }
+      renderSearch();
+      searchToggle?.addEventListener('click', () => {
+        const open = searchToggle.getAttribute('aria-expanded') === 'true';
+        searchToggle.setAttribute('aria-expanded', String(!open));
+        searchPanel.hidden = open;
+        if (!open) searchInput?.focus();
+      });
+      searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
+      searchPanel?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const first = searchResults.querySelector('a');
+        if (first) window.location.href = first.href;
+      });
       const button = document.querySelector('.menu-toggle');
       const nav = document.querySelector('#nav');
       button?.addEventListener('click', () => {
