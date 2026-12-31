@@ -61,6 +61,64 @@ import Layout from '../layouts/Layout.astro';
         <label>Genre<input type="text" name="songGenre" placeholder="R&B, Hip-Hop, House…" /></label>
         <label>Display price<input type="text" name="songPrice" inputmode="decimal" placeholder="Coming soon" /></label>
       </div>
+      <div class="form-heading"><span class="form-step">02A</span><div><h2>Song rights and details</h2><p>Fields marked with * are required. Optional fields say optional.</p></div></div>
+      <div class="field-row">
+        <label>Song code (ISRC) *<input type="text" name="isrc" required maxlength="15" autocapitalize="characters" placeholder="USXXX2600001" pattern="[A-Za-z]{2}[A-Za-z0-9]{3}[0-9]{2}[0-9]{5}" title="ISRC is 12 characters: 2 letters, 3 letters or numbers, then 7 numbers. Dashes are okay, we remove them." /></label>
+        <label>Song code (ISNI)<input type="text" name="isni" maxlength="19" inputmode="numeric" placeholder="0000 0000 0000 0000" pattern="[0-9 ]{15,19}[0-9Xx]?" title="ISNI is 16 digits, spaces okay." /></label>
+      </div>
+      <div class="field-row">
+        <label>Rights organization (PRO) *
+          <select name="pro" required>
+            <option value="">Choose one</option>
+            <option value="BMI">BMI</option>
+            <option value="ASCAP">ASCAP</option>
+            <option value="SESAC">SESAC</option>
+            <option value="None">None</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>Rights organization number (optional)<input type="text" name="proNumber" placeholder="Member or work number" /></label>
+      </div>
+      <div class="field-row">
+        <label>Email *<input type="email" name="contactEmail" required autocomplete="email" placeholder="you@example.com" /></label>
+        <label>Phone number *<input type="tel" name="contactPhone" required autocomplete="tel" placeholder="402-555-0100" /></label>
+      </div>
+      <div class="field-row">
+        <label>Language *<input type="text" name="language" required placeholder="English" /></label>
+        <label>Release date *<input type="date" name="releaseDate" required /></label>
+      </div>
+      <div class="field-row">
+        <label>Copyright year *<input type="number" name="copyrightYear" required min="1900" max="2100" step="1" placeholder="2026" /></label>
+        <label>Record label (optional)<input type="text" name="recordLabel" placeholder="Label name" /></label>
+      </div>
+      <label>Publisher (optional)<input type="text" name="publisher" placeholder="Publisher name" /></label>
+      <div class="field-row">
+        <label>Writers (optional)<input type="text" name="writers" placeholder="Names, separated by commas" /></label>
+        <label>Producers (optional)<input type="text" name="producers" placeholder="Names, separated by commas" /></label>
+      </div>
+      <label>Featured artists (optional)<input type="text" name="featuredArtists" placeholder="Names, separated by commas" /></label>
+      <div class="field-row">
+        <label>Spotify link (optional)<input type="url" name="spotifyUrl" inputmode="url" placeholder="https://open.spotify.com/track/..." pattern="https://open\.spotify\.com/.*" title="Use a Spotify link that starts with https://open.spotify.com/" /></label>
+        <label>Video link (optional)<input type="url" name="videoUrl" inputmode="url" placeholder="https://..." /></label>
+      </div>
+      <fieldset class="rights-fieldset">
+        <legend>AI in this song *</legend>
+        <label class="choice"><input type="radio" name="aiInSong" value="No" required /> No AI used in this song</label>
+        <label class="choice"><input type="radio" name="aiInSong" value="Yes" /> Yes, AI was used in this song</label>
+        <label id="ai-details-wrap" hidden>How was AI used? *<textarea name="aiDetails" rows="3" placeholder="Example: AI helped write lyrics, generate a beat, or clone a voice. Name the tool if you know it."></textarea></label>
+      </fieldset>
+      <fieldset class="rights-fieldset">
+        <legend>This song has explicit lyrics or themes *</legend>
+        <label class="choice"><input type="radio" name="explicit" value="No" required /> No, clean</label>
+        <label class="choice"><input type="radio" name="explicit" value="Yes" /> Yes, explicit</label>
+      </fieldset>
+      <fieldset class="rights-fieldset">
+        <legend>Do you own 100% of your masters and publishing, free and clear? *</legend>
+        <label class="choice"><input type="radio" name="owns100" value="Yes" required /> Yes, I own 100% of my masters and publishing, free and clear</label>
+        <label class="choice"><input type="radio" name="owns100" value="No" /> No, not 100%</label>
+        <p class="rights-note" id="owns100-note" hidden>That is okay. The required statement below still applies. Tell us in the writers, publisher, and label fields who else owns a share.</p>
+      </fieldset>
+      <label class="choice attestation"><input type="checkbox" name="rightsAttestation" required /> <span>I own this recording and this song, or I have permission from everyone who does. Samples and other people's work are cleared to send. I accept responsibility if that is not true. *</span></label>
       <div class="music-files">
         <label class="upload-field" for="cover-image"><input id="cover-image" type="file" accept="image/jpeg,image/png,image/webp" required /><span class="upload-icon">▧</span><strong>Upload cover image</strong><span id="cover-label">JPG, PNG, or WebP · up to 2 MB</span></label>
         <label class="upload-field" for="song-file"><input id="song-file" type="file" accept="audio/mpeg,audio/mp3" required /><span class="upload-icon">♫</span><strong>Upload song</strong><span id="song-label">MP3 · up to 20 MB</span></label>
@@ -227,6 +285,24 @@ import Layout from '../layouts/Layout.astro';
       });
     }
 
+    const aiDetailsWrap = document.querySelector<HTMLElement>('#ai-details-wrap');
+    const aiDetails = musicForm?.elements.namedItem('aiDetails') as HTMLTextAreaElement | null;
+    musicForm?.querySelectorAll<HTMLInputElement>('input[name="aiInSong"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const yes = musicForm.querySelector<HTMLInputElement>('input[name="aiInSong"]:checked')?.value === 'Yes';
+        if (aiDetailsWrap) aiDetailsWrap.hidden = !yes;
+        if (aiDetails) aiDetails.required = yes;
+      });
+    });
+    const ownsNote = document.querySelector<HTMLElement>('#owns100-note');
+    musicForm?.querySelectorAll<HTMLInputElement>('input[name="owns100"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (ownsNote) ownsNote.hidden = musicForm.querySelector<HTMLInputElement>('input[name="owns100"]:checked')?.value !== 'No';
+      });
+    });
+    const isrcInput = musicForm?.elements.namedItem('isrc') as HTMLInputElement | null;
+    isrcInput?.addEventListener('input', () => { isrcInput.value = isrcInput.value.replace(/[\s-]/g, '').toUpperCase(); });
+
     musicForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!musicForm.reportValidity()) return;
@@ -235,7 +311,19 @@ import Layout from '../layouts/Layout.astro';
       const data = new FormData(musicForm);
       try {
         await saveAudio(audio);
-        localStorage.setItem('timeshare-radio-shop-song', JSON.stringify({ title: data.get('songTitle'), artist: data.get('songArtist'), genre: data.get('songGenre'), price: data.get('songPrice'), coverData }));
+        localStorage.setItem('timeshare-radio-shop-song', JSON.stringify({
+          title: data.get('songTitle'), artist: data.get('songArtist'), genre: data.get('songGenre'), price: data.get('songPrice'), coverData,
+          isrc: data.get('isrc'), isni: data.get('isni'), pro: data.get('pro'), proNumber: data.get('proNumber'),
+          contactEmail: data.get('contactEmail'), contactPhone: data.get('contactPhone'), language: data.get('language'),
+          explicit: data.get('explicit'), aiInSong: data.get('aiInSong'), aiDetails: data.get('aiDetails'),
+          writers: data.get('writers'), producers: data.get('producers'), featuredArtists: data.get('featuredArtists'),
+          releaseDate: data.get('releaseDate'), copyrightYear: data.get('copyrightYear'),
+          recordLabel: data.get('recordLabel'), publisher: data.get('publisher'),
+          spotifyUrl: data.get('spotifyUrl'), videoUrl: data.get('videoUrl'),
+          owns100MastersPublishing: data.get('owns100'),
+          rightsAttestation: data.get('rightsAttestation') === 'on',
+          rightsAttestationText: "I own this recording and this song, or I have permission from everyone who does. Samples and other people's work are cleared to send. I accept responsibility if that is not true.",
+        }));
         musicText('#music-status', 'Release added. Opening the music shop…');
         window.setTimeout(() => { window.location.href = '/shop/'; }, 350);
       } catch {
@@ -287,4 +375,14 @@ import Layout from '../layouts/Layout.astro';
       }
     });
   </script>
+  <style>
+    .bio-form select{width:100%;border:1px solid var(--line);border-radius:0;background:#fff;padding:16px 17px;color:var(--ink);font:400 15px/1.5 Manrope;outline:none}
+    .bio-form select:focus{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+    .rights-fieldset{border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px;margin:0}
+    .rights-fieldset legend{text-transform:uppercase;font:600 10px DM Mono;letter-spacing:.08em;padding:0 8px}
+    .bio-form label.choice{flex-direction:row;align-items:flex-start;gap:12px;text-transform:none;font:400 15px/1.5 Manrope;letter-spacing:0;cursor:pointer}
+    .bio-form label.choice input{width:auto;margin-top:4px;accent-color:var(--orange)}
+    .attestation{border:2px solid var(--orange);padding:18px;background:rgba(255,255,255,.6)}
+    .rights-note{font:11px/1.6 DM Mono;color:#666;margin:0}
+  </style>
 </Layout>
