@@ -6,6 +6,14 @@ import Layout from '../layouts/Layout.astro';
     <div><span class="section-num">ABOUT TIME SHARE RADIO</span><h1>OUR STORY,<br /><em>ON AIR.</em></h1></div>
     <p>Explore the Time Share Radio presentation below. The full deck is displayed directly on this page—no download required.</p>
   </section>
+  <section class="recognition" aria-label="Community recognition">
+    <div class="recognition-card">
+      <span class="section-num">COMMUNITY RECOGNITION</span>
+      <h2>2026 Small Business of the Year</h2>
+      <p>The MAC Chamber congratulated Omaha Community Broadcasting, recipient of the 2026 Small Business of the Year Award, proudly represented by William A. King Jr., CEO. As the operator of 95.7 The Boss FM, Nebraska's oldest Black radio station, the organization uses media and technology to create opportunities for artists, entrepreneurs, and diverse voices.</p>
+      <a class="button primary" href="https://lnkd.in/p/e56avjf7" target="_blank" rel="noopener noreferrer">Read the MAC Chamber post on LinkedIn <b>↗</b></a>
+    </div>
+  </section>
   <section class="deck-section" aria-label="Time Share Radio About Us presentation">
     <object class="deck-viewer" data="/documents/timeshare-radio-deck.pdf#view=FitH&toolbar=1&navpanes=0" type="application/pdf">
       <iframe title="Time Share Radio About Us presentation" src="/documents/timeshare-radio-deck.pdf#view=FitH&toolbar=1&navpanes=0"></iframe>
@@ -13,3 +21,15 @@ import Layout from '../layouts/Layout.astro';
     </object>
   </section>
 </Layout>
+<style>
+  .recognition { padding: 0 clamp(1.25rem, 5vw, 4rem) clamp(2rem, 5vw, 3.5rem); }
+  .recognition-card {
+    border: 2px solid currentColor;
+    border-radius: 1rem;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    max-width: 72rem;
+    margin: 0 auto;
+  }
+  .recognition-card h2 { margin: 0.5rem 0 1rem; }
+  .recognition-card p { max-width: 62ch; line-height: 1.6; margin: 0 0 1.5rem; }
+</style>
